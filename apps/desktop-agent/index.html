@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Agent Desktop - Fábrica de Software</title>
+    <style>
+      body { font-family: sans-serif; padding: 20px; background: #f0f0f0; }
+      .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+      button { padding: 10px 15px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
+      ul { list-style: none; padding: 0; }
+      li { background: #e9ecef; margin: 5px 0; padding: 10px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Status da Conexão</h2>
+      <p>Backend: <span id="status">Connecting...</span></p>
+    </div>
+
+    <div class="card">
+      <h2>Pastas Autorizadas</h2>
+      <button id="btn-add-folder">Adicionar Pasta Local</button>
+      <ul id="folder-list"></ul>
+    </div>
+
+    <script>
+      const statusEl = document.getElementById('status');
+      const btnAddFolder = document.getElementById('btn-add-folder');
+      const folderList = document.getElementById('folder-list');
+
+      // @ts-ignore
+      window.electronAPI.onBackendStatus((status) => {
+        statusEl.innerText = status;
+      });
+
+      async function refreshFolders() {
+        const folders = await window.electronAPI.getAuthorizedFolders();
+        folderList.innerHTML = '';
+        folders.forEach(f => {
+          const li = document.createElement('li');
+          li.innerText = f;
+          folderList.appendChild(li);
+        });
+      }
+
+      btnAddFolder.addEventListener('click', async () => {
+        const selected = await window.electronAPI.selectFolder();
+        if (selected) {
+           refreshFolders();
+        }
+      });
+
+      refreshFolders();
+    </script>
+  </body>
+</html>

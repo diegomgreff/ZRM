@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("cliente") // admin, gestor_projeto, dev, cliente
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  clients   Client[]
+}
+
+model Client {
+  id        String    @id @default(uuid())
+  name      String
+  user      User?     @relation(fields: [userId], references: [id])
+  userId    String?
+  projects  Project[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Stack {
+  id          String    @id @default(uuid())
+  name        String    // e.g., "Node.js + NestJS", "Python + FastAPI"
+  language    String
+  framework   String
+  description String?
+  projects    Project[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  client      Client   @relation(fields: [clientId], references: [id])
+  clientId    String
+  stack       Stack?   @relation(fields: [stackId], references: [id])
+  stackId     String?
+  status      String   @default("draft") // draft, discovery, in_progress, completed
+  tasks       IATask[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model IATask {
+  id          String   @id @default(uuid())
+  project     Project  @relation(fields: [projectId], references: [id])
+  projectId   String
+  type        String   // requirements, architecture, coding, analysis
+  status      String   @default("pending") // pending, running, completed, failed
+  prompt      String
+  result      String?
+  model       String   // model used e.g. "llama3"
+  tokens      Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
